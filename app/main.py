@@ -306,7 +306,7 @@ with patient_tab:
     if mode == "جمل مدرّبة":
         if sent_model is None:
             st.markdown("<div class='bad'>نموذج الجمل غير مدرّب بعد. ضعي الفيديوهات في <b>data\\sentences</b> "
-                        "ثم من قسم «للمطوّرين» أسفل الصفحة: استخراج النقاط ← تدريب نموذج الجمل.</div>", unsafe_allow_html=True)
+                        "ثم شغّلي prepare_sentences.bat.</div>", unsafe_allow_html=True)
         else:
             st.caption("جمل المريض التي يعرفها النموذج: " + "، ".join(l for l in sent_model["meta"]["labels"] if not l.startswith("_")))
 
@@ -386,7 +386,7 @@ with patient_tab:
 
     else:
         if letter_model is None:
-            st.markdown("<div class='bad'>نموذج الحروف غير مدرّب بعد. من قسم «للمطوّرين» اضغطي «تدريب نموذج الحروف».</div>",
+            st.markdown("<div class='bad'>نموذج الحروف غير مدرّب بعد. شغّلي train_wasl.bat.</div>",
                         unsafe_allow_html=True)
 
         @st.fragment
@@ -525,82 +525,3 @@ with pharm_tab:
         st.caption("لا رسائل بعد.")
     for t, who, text in reversed(ss.log):
         st.markdown(f"<div class='log-item'><b>{escape(who)}</b> · {escape(t)} — {escape(text)}</div>", unsafe_allow_html=True)
-
-# ============================== للمطوّرين ==============================
-with st.expander("للمطوّرين: التدريب والبيانات"):
-
-    @st.fragment(run_every=4)
-    def jobs_panel():
-        st.markdown("**نموذج الحروف (ArASL)**")
-        line = "موجود" if MODEL_PATH.exists() else "غير مدرّب"
-        mf = ROOT / "models" / "labels.json"
-        if mf.exists():
-            try:
-                line += f" · دقة الاختبار على صور ArASL {json.loads(mf.read_text(encoding='utf-8')).get('test_acc', 0):.1%}"
-            except Exception:
-                pass
-        st.write(line)
-
-        st.markdown("**الجمل (من فيديوهاتكم)**")
-        counts = {}
-        if VIDEO_DIR.exists():
-            for d in sorted(p for p in VIDEO_DIR.iterdir() if p.is_dir()):
-                counts[d.name if d.name.startswith("_") else d.name.replace("_", " ")] = sum(1 for f in d.iterdir() if f.suffix.lower() in
-                                                       {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"})
-        av_counts = {}
-        if AVATAR_VIDEO_DIR.exists():
-            for d in sorted(p for p in AVATAR_VIDEO_DIR.iterdir() if p.is_dir()):
-                av_counts[d.name.replace("_", " ")] = sum(1 for f in d.iterdir() if f.suffix.lower() in
-                                                          {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"})
-        if av_counts:
-            st.write("فيديوهات الصيدلي (Avatar): " + " · ".join(f"{k}: {v}" for k, v in av_counts.items()))
-        patient_counts = {k: v for k, v in counts.items() if not k.startswith("_")}
-        if counts:
-            st.write("فيديوهات المريض (تعرّف): " + " · ".join(f"{k}: {v}" for k, v in patient_counts.items())
-                     + (f" · أمثلة «غير ذلك»: {counts.get('_other', 0)}" if "_other" in counts else ""))
-            if patient_counts and min(patient_counts.values()) < 3:
-                st.caption("أقل من 3 فيديوهات لجملة: التدريب يعتمد على نسخ معدّلة من نفس الفيديو، والدقة الفعلية مع أشخاص آخرين غير مضمونة.")
-        else:
-            st.write(f"لا توجد فيديوهات. ضعي كل جملة في مجلد باسمها داخل `{VIDEO_DIR.relative_to(ROOT)}`، "
-                     "مثل `data\\sentences\\عندي صداع\\1.mp4`.")
-        if META_PATH.exists():
-            try:
-                m = json.loads(META_PATH.read_text(encoding="utf-8"))
-                kind = "على فيديوهات لم تدخل التدريب" if m.get("honest_check") else "على نسخ معدّلة من فيديوهات التدريب (تقدير متفائل)"
-                st.write(f"نموذج الجمل: {', '.join(l for l in m['labels'] if not l.startswith('_'))} · دقة {m.get('check_acc', 0):.0%} {kind}")
-            except Exception:
-                pass
-        st.write("Avatar مسجّل لـ: " + ("، ".join(c["label"] for c in avatar_clips().values()) or "لا شيء بعد"))
-
-        cols = st.columns(len(JOBS))
-        busy = any(job_running(n) for n in JOBS)
-        for col, (name, (title, _)) in zip(cols, JOBS.items()):
-            disabled = busy or (name == "extract" and not (counts or av_counts)) or \
-                (name == "sentences" and not (ROOT / "data" / "landmarks").exists()) or \
-                (name == "check" and not SENT_MODEL_PATH.exists())
-            if col.button(title, key=f"job_{name}", disabled=disabled, width="stretch"):
-                start_job(name)
-                busy = True
-        for name, (title, _) in JOBS.items():
-            tail = log_tail(name)
-            if job_running(name) or (tail and (LOG_DIR / f"{name}.log").exists()):
-                st.caption(f"{title}" + (" — يعمل الآن…" if job_running(name) else " — آخر تشغيل"))
-                if tail:
-                    st.code(tail, language=None)
-
-    jobs_panel()
-
-    st.write(f"قاموس إشارات الكلمات: {dictionary_size()} كلمة في `{WORD_DIR.relative_to(ROOT)}`.")
-    if st.checkbox("مراجعة ربط فئات ArASL بالحروف") and ds_ready():
-        st.caption("تأكدي أن كل صورة تطابق حرفها، خصوصًا (ta/taa و ya/yaa). التعديل في app/labels.py ثم إعادة التدريب.")
-        ds = get_dataset()
-        names = list(getattr(ds.features.get("label"), "names", None) or HF_NAMES)
-        lbls = labels()
-        cols = st.columns(8)
-        for i, name in enumerate(names):
-            with cols[i % 8]:
-                img = first_sample(i)
-                if img is not None:
-                    st.image(img, width="stretch")
-                flag = "" if name.strip() in {"ta", "taa", "ya", "yaa"} else ""
-                st.markdown(f"**{flag}{lbls[i] if i < len(lbls) else '?'}**  \n`{name.strip()}`")
