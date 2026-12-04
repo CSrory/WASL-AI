@@ -1,0 +1,38 @@
+[
+ {
+  "start": 0.0,
+  "end": 3.85,
+  "speaker": "patient",
+  "text": "أنا عندي صداع"
+ },
+ {
+  "start": 4.35,
+  "end": 6.94,
+  "speaker": "pharmacist",
+  "text": "منذ متى"
+ },
+ {
+  "start": 8.49,
+  "end": 10.99,
+  "speaker": "patient",
+  "text": "منذ يومين"
+ },
+ {
+  "start": 13.58,
+  "end": 19.03,
+  "speaker": "pharmacist",
+  "text": "هل لديك حساسية من الأدوية"
+ },
+ {
+  "start": 19.53,
+  "end": 20.93,
+  "speaker": "patient",
+  "text": "لا"
+ },
+ {
+  "start": 22.32,
+  "end": 29.17,
+  "speaker": "pharmacist",
+  "text": "خذ هذه الحبة كل 6 ساعات عند الحاجة"
+ }
+]

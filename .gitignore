@@ -17,3 +17,11 @@ models/mediapipe/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# مقاطع الفيديو (فيها أشخاص) لا تُرفع
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.m4v
