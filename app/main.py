@@ -120,7 +120,6 @@ _title_html = (f'<img class="title" src="data:image/png;base64,{__import__("base
 st.markdown("<div class='hero'>" + _logo_html +
             "<div>" + _title_html + "<p>يدٌ تمتد بين المريض والصيدلي، بلغة الإشارة</p></div>"
             "<span class='pill'>صيدلية</span></div>", unsafe_allow_html=True)
-st.caption("يتعرّف على حروف ArASL وعلى الجمل المدرّبة من فيديوهاتكم فقط؛ الـAvatar يعيد حركة فيديو مسجّل، ولا تُعرض إشارة غير موجودة في البيانات.")
 
 # ---------- الحالة المشتركة ----------
 ss = st.session_state
