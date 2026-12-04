@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+train=37835 val=8107 test=8107 augment=True
+Epoch 1/8 | loss=2.2285 | train_acc=0.359 | val_acc=0.339  ← best
+Epoch 2/8 | loss=0.9225 | train_acc=0.728 | val_acc=0.776  ← best
+Epoch 3/8 | loss=0.5883 | train_acc=0.825 | val_acc=0.837  ← best
+Epoch 4/8 | loss=0.4350 | train_acc=0.871 | val_acc=0.907  ← best
+Epoch 5/8 | loss=0.3325 | train_acc=0.906 | val_acc=0.945  ← best
+Epoch 6/8 | loss=0.2702 | train_acc=0.926 | val_acc=0.964  ← best
+Epoch 7/8 | loss=0.2372 | train_acc=0.934 | val_acc=0.971  ← best
+Epoch 8/8 | loss=0.2159 | train_acc=0.942 | val_acc=0.972  ← best
+
+Test accuracy (images never used in training or model selection): 0.970
+Weakest classes: ق 86%, ف 91%, ط 93%, ه 94%, ز 95%
+Saved: C:\wasll\models\arasl_cnn.pt

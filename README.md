@@ -1,29 +1,61 @@
-# WASL – AI Smart Kiosk for Accessible Pharmacy Communication
+# وصل
 
-## Overview
-WASL is a standalone AI-powered smart kiosk designed to enable real-time bidirectional communication between deaf patients and pharmacists.
+تطبيق Streamlit يساعد المريض الأصم والصيدلي على التواصل بلغة الإشارة العربية.
 
-The device integrates:
-- High-resolution camera for Arabic Sign Language detection
-- Pharmacist-side microphone
-- Embedded AI processing unit
-- Interactive 3D animated avatar interface
+- **واجهة المريض:** يأدي المريض الإشارة أمام الكاميرا، فيتعرّف التطبيق على الجملة ويرسلها للصيدلي نصًا.
+- **واجهة الصيدلي:** يقرأ الصيدلي رسالة المريض ويسمعها، ثم يكتب ردّه. الجمل المسجّلة تظهر للمريض بـAvatar يعيد حركة الإشارة من فيديو حقيقي، وبقية الكلام يظهر تهجئةً بصور حروف ArASL.
 
-## Key Features
-- Real-time sign language recognition
-- Speech-to-sign avatar translation
-- Pharmacy-focused medication counseling support
-- Designed to enhance medication safety
+التطبيق لا يعرض أي إشارة أو ترجمة غير موجودة في البيانات، ويوضّح كل كلمة لا يدعمها القاموس. ولا يقترح أي دواء أو جرعة.
 
-## Technologies Used
-- MediaPipe
-- TensorFlow
-- Python
-- Blender (3D Avatar)
-- Computer Vision
+## التشغيل
 
-## System Architecture
-1. Gesture Detection
-2. Deep Learning Classification
-3. Speech Recognition
-4. Avatar Rendering
+يحتاج Python 3.11.
+
+```bash
+python -m venv app/.venv
+app\.venv\Scripts\activate        # على Windows
+pip install -r requirements.txt
+streamlit run app/main.py
+```
+
+أو على Windows: اضغط مرتين على `run_wasl.bat`، وافتح `http://localhost:8501`.
+
+أول تشغيل يحتاج إنترنت لتنزيل قاعدة صور ArASL من Hugging Face، ونماذج تتبّع اليدين من MediaPipe.
+
+## التدريب
+
+- **الحروف (ArASL):** `python train.py --epochs 8`، ويحفظ النموذج في `models/arasl_cnn.pt`.
+- **الجمل:**
+  1. ضع فيديوهات جمل المريض في `data/sentences/<الجملة>/`.
+  2. ضع فيديوهات جمل الصيدلي (للـAvatar) في `data/avatar_videos/<الجملة>/`.
+  3. شغّل `python extract_sentences.py` ثم `python train_sentences.py`.
+
+  أو استخدم أزرار قسم «للمطوّرين» داخل التطبيق.
+
+التعرّف على الجمل يتحقق مرتين: نموذج GRU مدرّب على نقاط اليدين والجسم، ومطابقة DTW مع حركة الفيديو المسجّل. وتقدر تحسّنه بزر «اعتمد»، اللي يحفظ إشارتك كمثال تدريب جديد.
+
+## الهيكل
+
+```
+app/
+  main.py            الواجهتان
+  components.py      الكاميرا، مشغّل الصور، الـAvatar، النطق
+  landmarks.py       تجهيز نقاط اليدين والجسم
+  sentence_model.py  نموذج الجمل والمطابقة
+  model.py           نموذج حروف ArASL
+  spelling.py        مطابقة النص مع الحروف المتاحة
+  avatar.py          قاموس حركات الـAvatar
+data/                فيديوهات الجمل والنقاط المستخرجة
+models/              النماذج المدرّبة
+```
+
+## حدود مهمة
+
+- قاعدة ArASL فيها صور ثابتة لـ32 حرفًا فقط.
+- الجمل مدرّبة على عدد قليل من الفيديوهات، فالدقة مع أشخاص آخرين تحتاج تسجيلات أكثر.
+- الـAvatar يعيد حركة فيديو مسجّل فقط، ولا يولّد إشارات جديدة.
+
+## المصادر
+
+- قاعدة ArASL: [`pain/ArASL_Database_Grayscale`](https://huggingface.co/datasets/pain/ArASL_Database_Grayscale)، بترخيص CC BY 4.0. Latif et al., *ArASL: Arabic Alphabets Sign Language Dataset*, Data in Brief (2019).
+- تتبّع اليدين والجسم: [MediaPipe](https://ai.google.dev/edge/mediapipe).

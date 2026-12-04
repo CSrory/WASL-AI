@@ -1,0 +1,19 @@
+# البيئة الافتراضية والكاش
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+
+# سجلات التشغيل والنسخ الاحتياطية المحلية
+logs/
+run_log.txt
+train_log.txt
+backup_before_claude/
+
+# نماذج MediaPipe تُنزَّل تلقائيًا عند الاستخراج
+models/mediapipe/
+
+# ملفات النظام والمحررات
+.DS_Store
+Thumbs.db
+.vscode/
