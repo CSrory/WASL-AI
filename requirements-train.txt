@@ -1,0 +1,4 @@
+# لاستخراج النقاط من الفيديوهات وتدريب الجمل فقط (غير مطلوبة لتشغيل التطبيق)
+-r requirements.txt
+mediapipe>=0.10.14
+opencv-contrib-python>=4.8
