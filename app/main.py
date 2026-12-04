@@ -52,6 +52,8 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 :root{--cream:#FFF8E7;--emerald:#065F46;--emerald-2:#0B7A5B;--mint:#A7F3D0;--mint-soft:#E3FBF0;--clay:#D97757;--ink:#16302A;--muted:#5E7069;--card:#FFFFFF;--line:#EADFC8}
 html, body, [class*='css'], .stMarkdown, .stButton button, input, textarea, label, p, span, div {font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif !important;}
+/* أيقونات Streamlit (أسهم القوائم وغيرها) تحتاج خطها الخاص */
+[data-testid="stIconMaterial"], [data-testid="stIconMaterial"] * {font-family:'Material Symbols Rounded' !important; direction:ltr}
 .stApp {direction:rtl; background:var(--cream)}
 .stApp, .stApp p, .stApp label, .stApp span, .stApp li, [data-testid="stWidgetLabel"] p, .stRadio p {color:var(--ink)}
 [data-testid="stHeader"] {display:none} [data-testid="stToolbar"] {display:none}
